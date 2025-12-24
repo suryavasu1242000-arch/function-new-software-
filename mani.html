@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing System Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.4/xlsx.full.min.js"></script>
+</head>
+<body>
+
+    <div class="navbar">
+        <button onclick="showPage('billing')">Create New Bill</button>
+        <button onclick="showPage('report')">Reports & History</button>
+        <button onclick="showPage('qr')">Google pay Payment</button>
+    </div>
+
+    <div class="container">
+        <div id="billingPage" class="page active">
+            <div class="header-row">
+                <h2>New Bill Entry</h2>
+                <div class="bill-badge">Next Bill No: <span id="nextBillNo">1</span></div>
+            </div>
+            
+            
+            
+            <form id="billingForm">
+                <div class="grid-row">
+                    <div class="input-box">
+                        <label>Select District</label>
+                        <select id="district" required onchange="updatePlaces()">
+                            <option value="">-- Choose District --</option>
+
+<option value="Ariyalur">Ariyalur</option>
+<option value="Chengalpattu">Chengalpattu</option>
+<option value="Chennai">Chennai</option>
+<option value="Coimbatore">Coimbatore</option>
+<option value="Cuddalore">Cuddalore</option>
+<option value="Dharmapuri">Dharmapuri</option>
+<option value="Dindigul">Dindigul</option>
+<option value="Erode">Erode</option>
+<option value="Kallakurichi">Kallakurichi</option>
+<option value="Kanchipuram">Kanchipuram</option>
+<option value="Kanyakumari">Kanyakumari</option>
+<option value="Karur">Karur</option>
+<option value="Krishnagiri">Krishnagiri</option>
+<option value="Madurai">Madurai</option>
+<option value="Mayiladuthurai">Mayiladuthurai</option>
+<option value="Nagapattinam">Nagapattinam</option>
+<option value="Namakkal">Namakkal</option>
+<option value="Nilgiris">Nilgiris</option>
+<option value="Perambalur">Perambalur</option>
+<option value="Pudukkottai">Pudukkottai</option>
+<option value="Ramanathapuram">Ramanathapuram</option>
+<option value="Ranipet">Ranipet</option>
+<option value="Salem">Salem</option>
+<option value="Sivaganga">Sivaganga</option>
+<option value="Tenkasi">Tenkasi</option>
+<option value="Thanjavur">Thanjavur</option>
+<option value="Theni">Theni</option>
+<option value="Thoothukudi">Thoothukudi</option>
+<option value="Tiruchirappalli">Tiruchirappalli</option>
+<option value="Tirunelveli">Tirunelveli</option>
+<option value="Tirupathur">Tirupathur</option>
+<option value="Tiruppur">Tiruppur</option>
+<option value="Tiruvallur">Tiruvallur</option>
+<option value="Tiruvannamalai">Tiruvannamalai</option>
+<option value="Tiruvarur">Tiruvarur</option>
+<option value="Vellore">Vellore</option>
+<option value="Viluppuram">Viluppuram</option>
+<option value="Virudhunagar">Virudhunagar</option>
+
+                        </select>
+                    </div>
+                    <div class="input-box">
+                        <label>Select Place</label>
+                        <select id="place" required>
+                            <option value="">-- Choose Place --</option>
+                            <option value="vembanuar">vembanuar</option>
+                            <option value="kottayam">kottayam</option>
+                            <option value="thiruvananthapuram">thiruvananthapuram</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-box">
+                    <label>Customer Name</label>
+                    <input type="text" id="name" placeholder="Enter Full Name" required>
+                </div>
+
+                <div class="input-box">
+                    <label>Items / Things</label>
+                    <input type="text" id="things" placeholder="List of items" required>
+                </div>
+
+                <div class="input-box">
+                    <label>Amount (₹)</label>
+                    <input type="number" id="amount" placeholder="0.00" required>
+                </div>
+
+                <button type="submit" class="btn-save">Save & Print Bill</button>
+            </form>
+        </div>
+
+        <div id="reportPage" class="page">
+            <h2>Billing Report</h2>
+            <div class="search-container">
+                <input type="text" id="searchInput" oninput="searchData()" placeholder="Search by Bill No, Name, or District...">
+            </div>
+            
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Bill #</th>
+                            <th>Date & Time</th>
+                            <th>District</th>
+                            <th>Place</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="summary-footer">
+                <h3>Total Collection: ₹<span id="totalDisplay">0</span></h3>
+                <div class="action-btns">
+                    <button onclick="downloadExcel()" class="btn-excel">Export to Excel</button>
+                    <button onclick="clearAllData()" class="btn-clear">Clear All History</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="thermalReceipt">
+        <div style="text-align: center;">
+            <h2 style="margin:0;">SHOP NAME</h2>
+            <p>Invoice #<span id="r-no"></span></p>
+        </div>
+        <hr>
+        <p><strong>Date:</strong> <span id="r-date"></span> <span id="r-time"></span></p>
+        <p><strong>Customer:</strong> <span id="r-name"></span></p>
+        <p><strong>Location:</strong> <span id="r-loc"></span></p>
+        <hr>
+        <p><strong>Items:</strong> <span id="r-items"></span></p>
+        <hr>
+        <h2 style="text-align: right;">Total: ₹<span id="r-amount"></span></h2>
+        <p style="text-align: center; margin-top: 20px;">--- Thank You ---</p>
+    </div>
+
+    <!-- QR display page for customers -->
+    <div id="qrPage" class="page">
+        <div style="max-width:520px; margin:20px auto; text-align:center;">
+            <h2>Scan to Pay</h2>
+            <p style="margin:6px 0 12px 0; font-weight:600;">Show this to the customer to complete payment</p>
+            <!-- Merchant QR upload / preview (moved here) -->
+            <div class="merchant-qr" style="margin-bottom:12px; display:flex; gap:12px; align-items:center; justify-content:center;">
+                <div style="flex:1; max-width:360px; text-align:left;">
+                    <label style="display:block; font-weight:600;">Merchant Google Pay QR</label>
+                    <input type="file" id="qrFileInput" accept="image/*">
+                    <div style="margin-top:6px;">
+                        <img id="qrPreview" src="" alt="QR Preview" style="max-width:140px; display:none; border:1px solid #ddd; padding:6px; background:#fff;">
+                    </div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <button type="button" id="showQrBtn">Show QR to Customer</button>
+                    <button type="button" id="showQrOnlyBtn">Show QR Only</button>
+                    <button type="button" id="clearQrBtn">Remove QR</button>
+                </div>
+            </div>
+            <div style="border:1px solid #ddd; display:inline-block; padding:12px; background:#fff;">
+                <img id="merchantQrDisplayPage" src="" alt="Merchant QR" style="max-width:360px; width:100%; display:block;">
+            </div>
+            <p style="margin-top:12px; font-size:18px">Amount: ₹<span id="qrPageAmount">0.00</span></p>
+            <div style="margin-top:12px; display:flex; gap:8px; justify-content:center;">
+                <button type="button" onclick="showPage('billing')">Back</button>
+                <button type="button" onclick="window.print()">Print</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
